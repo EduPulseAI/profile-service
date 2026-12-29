@@ -9,6 +9,10 @@ app:
 spring:
   application:
     name: profile-service
+  autoconfigure:
+    # Otherwise Actuator's security chain replaces the jwt starter's, and valid tokens answer 401.
+    # Fixed in jwt starter 2.0.2, not in 1.0.x: github.com/catuns-spring-boot/spring-boot-jwt/issues/24
+    exclude: org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
   datasource:
     password: ${DATABASE_PASSWORD:password}
     url: jdbc:postgresql://${DATABASE_HOST:localhost}:${DATABASE_PORT:5432}/${DATABASE_NAME:profile_service}
@@ -87,7 +91,8 @@ management:
       enabled: true
 jwt:
   secret: ${JWT_SECRET}
-  issuer: ${spring.application.name}
+  # The only issuer accepted. auth-service signs the tokens; this service signs none.
+  issuer: auth-service
   security:
     public-paths: /swagger-ui/**, /v3/api-docs/**, /actuator/health/**, /error/**
 
